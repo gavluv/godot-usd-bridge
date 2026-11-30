@@ -12,6 +12,7 @@
 #include <pxr/base/plug/registry.h>
 
 #include "usd_bridge.h"
+#include "usd_stage_loader.h"
 
 using namespace godot;
 
@@ -52,6 +53,7 @@ void initialize_godot_usd_module(ModuleInitializationLevel p_level) {
 	}
 
 	GDREGISTER_CLASS(godot_usd::UsdBridge);
+	GDREGISTER_ABSTRACT_CLASS(godot_usd::UsdStageLoader);
 }
 
 void uninitialize_godot_usd_module(ModuleInitializationLevel p_level) {

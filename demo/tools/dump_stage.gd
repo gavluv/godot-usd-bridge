@@ -8,8 +8,8 @@ extends SceneTree
 ##
 ##   godot --headless --path demo -s tools/dump_stage.gd -- <path-to-usd-file>
 ##
-## The path is handed straight to UsdBridge.import_stage(), which does its own
-## file I/O, so it must be an OS path (absolute is safest) — not res://.
+## The path is handed straight to UsdStageLoader.load(). See usd_stage_loader.h
+## for the path rules and failure modes.
 ##
 ## Exit codes: 0 = imported, 1 = usage error or import failure.
 
@@ -26,8 +26,7 @@ func _init() -> void:
 		return
 
 	var path := args[0]
-	var bridge := UsdBridge.new()
-	var root: Node3D = bridge.import_stage(path)
+	var root: Node3D = UsdStageLoader.load(path)
 	if root == null:
 		printerr("IMPORT FAILED: ", path)
 		quit(1)
