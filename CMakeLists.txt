@@ -77,7 +77,6 @@ set(TRANSLATE_ENGINE_SOURCES
 
 target_sources(godot-usd PRIVATE
 	src/register_types.cpp
-	src/usd_bridge.cpp
 	src/usd_stage_loader.cpp
 	${TRANSLATE_PURE_SOURCES}
 	${TRANSLATE_ENGINE_SOURCES}

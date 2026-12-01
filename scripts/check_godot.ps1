@@ -466,9 +466,10 @@ $FixtureExpectations = [ordered]@{
 }
 
 $SmokeExpectations = @(
+	# USD's plugins registered at extension init (task 0.5).
 	"Registered 30 USD plugins",
-	"/Root/Child/Cube (Mesh)",
-	"godot-usd-bridge: pong",
+	# demo/main.gd imported its fixture through UsdStageLoader.load() with a
+	# res:// path. The fixture phase covers absolute OS paths.
 	"Imported root: smoke_usda (1 children)"
 )
 

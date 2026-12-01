@@ -11,7 +11,6 @@
 
 #include <pxr/base/plug/registry.h>
 
-#include "usd_bridge.h"
 #include "usd_stage_loader.h"
 
 using namespace godot;
@@ -52,7 +51,6 @@ void initialize_godot_usd_module(ModuleInitializationLevel p_level) {
 		UtilityFunctions::print(log_prefix + "USD plugins already registered");
 	}
 
-	GDREGISTER_CLASS(godot_usd::UsdBridge);
 	GDREGISTER_ABSTRACT_CLASS(godot_usd::UsdStageLoader);
 }
 
