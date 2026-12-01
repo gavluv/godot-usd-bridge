@@ -172,20 +172,14 @@ godot --headless --editor --path demo --quit   # warm-up: registers the extensio
 godot --headless --path demo                    # runs the demo scene
 ```
 
-The demo's `main.gd` pings the extension, then opens the checked-in fixture
-(`demo/fixtures/smoke.usda`) and prints its prim tree; it exits `0` on success
-and nonzero on failure (which is what CI asserts). Expected stdout from the
-second command:
+The demo's `main.gd` imports the checked-in fixture (`demo/fixtures/smoke.usda`)
+through `UsdStageLoader.load()` and prints the imported root; it exits `0` on
+success and nonzero on failure (which is what CI asserts). Expected stdout from
+the second command:
 
 ```
 [USD_BRIDGE] Registered 30 USD plugins
-godot-usd-bridge: pong
-Opening USD stage: <abs-path>/demo/fixtures/smoke.usda
-/Root (Xform)
-/Root/Child (Xform)
-/Root/Child/Cube (Mesh)
-/Root/Props (Scope)
-/Root/Props/Quad (Mesh)
+Imported root: smoke_usda (1 children)
 ```
 
 (30 is the plugin count of the pinned v26.05 core-only build; expect it to
@@ -294,12 +288,14 @@ Notes:
   to 17.x on purpose; building USD with a newer/older toolset than the
   extension invites ABI/CRT mismatches. Point `-VsInstallPath` at the same VS
   install the stage-2 generator uses.
-- **`Identifier "UsdBridge" not declared in the current scope`** — the extension
-  wasn't loaded: the editor warm-up was skipped, so `.godot/extension_list.cfg`
-  is missing. Run the `--editor … --quit` pass, then the game run.
-- **The `pong` line looks missing** — Godot's `print()` writes to **stdout**, the
-  version banner to **stderr**; some shells surface only one. Capture stdout
-  explicitly (PowerShell: `Start-Process … -RedirectStandardOutput <file>`).
+- **`Identifier "UsdStageLoader" not declared in the current scope`** — the
+  extension wasn't loaded: the editor warm-up was skipped, so
+  `.godot/extension_list.cfg` is missing. Run the `--editor … --quit` pass, then
+  the game run.
+- **The `Imported root` line looks missing** — Godot's `print()` writes to
+  **stdout**, the version banner to **stderr**; some shells surface only one.
+  Capture stdout explicitly (PowerShell:
+  `Start-Process … -RedirectStandardOutput <file>`).
 - **`cmake --version` still < 3.26 after upgrading** — an older install is earlier
   on `PATH` and shadows the new one. Remove it (Apps & Features) or fix `PATH`,
   then open a new shell.

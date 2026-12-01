@@ -73,8 +73,7 @@ Revisit Docker (Windows containers + VS Build Tools) only if local/CI drift beco
 godot-usd-bridge/
 ├── src/
 │   ├── register_types.{h,cpp}    # GDExtension entry; PlugRegistry init
-│   ├── usd_stage_loader.{h,cpp}  # v0.1: public runtime API (GDScript-callable)
-│   ├── usd_bridge.{h,cpp}        # interim dev harness, until UsdStageLoader lands
+│   ├── usd_stage_loader.{h,cpp}  # public runtime API (GDScript-callable)
 │   ├── platform_fixup.h          # force-included; #undefs windows.h macros that collide with godot-cpp
 │   ├── translate/                # Core translation (editor-independent)
 │   │   ├── conventions.{h,cpp}   # metersPerUnit, upAxis → root transform

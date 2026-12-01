@@ -63,15 +63,17 @@ The CRT (`/MD`), exceptions, and RTTI settings OpenUSD requires are pinned in th
 
 ## Usage
 
-> [!NOTE]
-> Target API — see the [roadmap](#roadmap) for what's implemented today.
-
 Runtime loader (v0.1):
 
 ```gdscript
 var root: Node3D = UsdStageLoader.load("res://assets/kitchen.usd")
 add_child(root)
 ```
+
+`load()` takes a `res://`, `user://`, or absolute OS path and returns `null` on failure; relative paths are refused. The returned tree is not in the scene yet, so add it as a child or free it. `res://` paths work in the editor and in projects run without exporting: USD reads stages from disk, so it cannot read one packed into an exported game's PCK.
+
+> [!NOTE]
+> Planned — see the [roadmap](#roadmap).
 
 Editor import (v0.3): drop a `.usd`, `.usda`, or `.usdc` file into the FileSystem dock and it imports as a `PackedScene`, with USD-specific options (variant selection, payload policy, scale) in the import dock.
 
