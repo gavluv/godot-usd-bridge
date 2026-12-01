@@ -52,7 +52,12 @@ func _dump(node: Node, depth: int) -> int:
 		var t := n3.transform
 		line += " origin=" + _v3(t.origin)
 		line += " scale=" + _v3(t.basis.get_scale())
-		line += " euler_deg=" + _v3(t.basis.get_euler() * 180.0 / PI)
+		# get_euler() reads the matrix entries as if they were a pure rotation,
+		# so a basis that also carries scale gives wrong angles: the stage root
+		# of a Z-up stage with metersPerUnit 0.01 printed (-0.57, 180, 180)
+		# instead of (-90, 0, 0). Take the rotation from the orthonormalized
+		# basis; scale is printed separately above.
+		line += " euler_deg=" + _v3(t.basis.orthonormalized().get_euler() * 180.0 / PI)
 		if n3.is_set_as_top_level():
 			line += " top_level=true"
 		# The node's own flag. Nothing parents this tree, and outside the scene
