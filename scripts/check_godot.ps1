@@ -1,15 +1,15 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Runs the Godot-side verification: extension load, stage import, and the
-    missing-resources failure path.
+    Runs the Godot-side verification: extension load, stage import, the
+    loader's error paths, and the missing-resources failure path.
 
 .DESCRIPTION
     The same checks CI runs, in one command, so they can be exercised locally
     before pushing. CI invokes this script rather than duplicating the logic in
     YAML, so the two cannot drift.
 
-    Four phases:
+    Five phases:
       warm-up   an editor pass, so Godot registers the .gdextension into
                 demo/.godot/extension_list.cfg (a plain headless run never
                 scans, and would not load the extension at all)
@@ -17,6 +17,9 @@
       fixtures  runs tools/dump_stage.gd over tests/fixtures/*.usda and matches
                 lines that encode specific importer behavior; see each
                 fixture's own doc metadata for what it detects
+      loader    runs tools/dump_stage.gd on paths UsdStageLoader.load() must
+                refuse or fail to open, and requires exit code 1 and the
+                loader's own error message
       negative  renames the addon's usd/ resource tree away and requires the
                 extension to fail loudly rather than silently or by crashing
 
@@ -473,6 +476,32 @@ $SmokeExpectations = @(
 	"Imported root: smoke_usda (1 children)"
 )
 
+# Paths UsdStageLoader.load() must refuse or fail to open, run through
+# tools/dump_stage.gd. Each case must exit 1 AND print the loader's own error:
+# the exit code alone would also be met by dump_stage.gd's usage check or by a
+# load() that failed for some other reason.
+$LoaderErrorExpectations = [ordered]@{
+	"relative path"       = @{
+		Path     = "fixtures/smoke.usda"
+		Expected = @(
+			# Refused before USD sees it. USD would resolve a relative path
+			# against the process's working directory, so whether it loaded
+			# would depend on where Godot was started.
+			"ERROR: Path to USD stage must be a valid res://, user://, or absolute OS path: 'fixtures/smoke.usda'"
+		)
+	}
+	"missing res:// file" = @{
+		Path     = "res://fixtures/missing.usda"
+		Expected = @(
+			# One line, split around the resolved OS path, which differs per
+			# machine. The second needle is the exported-game hint, which only
+			# res:// inputs get.
+			"ERROR: Failed to open USD stage: 'res://fixtures/missing.usda' (resolved to '",
+			"'). If this is an exported game, USD can't read res:// files packed into its PCK."
+		)
+	}
+}
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -612,6 +641,26 @@ foreach ($fixture in $FixtureExpectations.Keys) {
 	}
  else {
 		Write-Host ("  {0,-22} {1} missing (see {2})" -f $fixture, $missing.Count, $log) -ForegroundColor Red
+	}
+}
+
+# --- loader errors ---------------------------------------------------------
+Write-Phase "loader (error paths)"
+foreach ($case in $LoaderErrorExpectations.Keys) {
+	$spec = $LoaderErrorExpectations[$case]
+	$log = Join-Path $LogDir ("loader-" + ($case -replace '[^\w]+', '-') + ".log")
+	$code = Invoke-Godot -GodotArgs @("--headless", "--path", $DemoDir, "-s", "tools/dump_stage.gd", "--", $spec.Path) -LogPath $log
+	if ($code -ne 1) {
+		$failures += "loader/${case}: dump_stage.gd exited with code $code, expected 1"
+		continue
+	}
+	$missing = @(Get-MissingExpectations -LogPath $log -Expected $spec.Expected)
+	foreach ($m in $missing) { $failures += "loader/${case}: expected line not found: '$m'" }
+	if ($missing.Count -eq 0) {
+		Write-Host ("  {0,-22} ok" -f $case) -ForegroundColor Green
+	}
+	else {
+		Write-Host ("  {0,-22} {1} missing (see {2})" -f $case, $missing.Count, $log) -ForegroundColor Red
 	}
 }
 

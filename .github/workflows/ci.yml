@@ -103,9 +103,10 @@ jobs:
           "GODOT=$((Resolve-Path $exe).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       # Godot-side verification: extension load, the demo smoke test, the
-      # fixture dumps, and the missing-resources failure path. The logic and
-      # the expected output live in the script rather than in this file, so
-      # the same checks can be run locally before pushing:
+      # fixture dumps, the loader's error paths, and the missing-resources
+      # failure path. The logic and the expected output live in the script
+      # rather than in this file, so the same checks can be run locally
+      # before pushing:
       #
       #     pwsh scripts/check_godot.ps1
       #

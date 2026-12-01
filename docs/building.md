@@ -214,13 +214,14 @@ pwsh scripts/check_godot.ps1
 - **`check_godot.ps1`** is the Godot-side check. It runs the editor warm-up when
   needed, runs the demo scene, imports each fixture that has an entry in the
   script through `demo/tools/dump_stage.gd` and matches the output against
-  expected lines, and finally renames the demo addon's `usd/` resource tree
-  away and requires the extension to fail loudly. The expected lines live in the script,
-  each with a comment saying what it detects. It needs a built extension and a
-  Godot binary: pass `-Godot <path>`, set `$env:GODOT`, or put `godot` on
-  `PATH`. On Windows use the `*_console.exe` build, because the GUI build
-  detaches from the console and the script cannot capture its output. Logs are
-  written to `build/check-logs/`.
+  expected lines, runs the same script on paths `UsdStageLoader.load()` must
+  refuse or fail to open, and finally renames the demo addon's `usd/` resource
+  tree away and requires the extension to fail loudly. The expected lines live
+  in the script, each with a comment saying what it detects. It needs a built
+  extension and a Godot binary: pass `-Godot <path>`, set `$env:GODOT`, or put
+  `godot` on `PATH`. On Windows use the `*_console.exe` build, because the GUI
+  build detaches from the console and the script cannot capture its output.
+  Logs are written to `build/check-logs/`.
 
 A green `ctest` says nothing about `check_godot.ps1`: a changed warning message
 or a different imported node tree shows up only in the second.
